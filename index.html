@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ипотека против инфляции — калькулятор для Беларуси</title>
+    <meta
+      name="description"
+      content="Сколько BYN съест инфляция за срок ипотеки, реальная переплата в сегодняшних деньгах и выгодна ли досрочка. Калькулятор для Беларуси."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#eef1f8" />
+    <style>#boot{color:#1b2333;max-width:26rem;margin:0 auto;padding:3rem 1.25rem;font:400 1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,Arial,sans-serif}#boot h1{margin:0 0 .5rem;font-size:1.125rem}#boot p{margin:0 0 1rem}#boot-retry-slow{color:#1b4bd8;font-weight:600}</style>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./fonts/unbounded-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./fonts/manrope-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Цифры и «BYN» — из латинских файлов, они тоже нужны на первом экране. -->
+    <link
+      rel="preload"
+      href="./fonts/unbounded-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="module" crossorigin src="./assets/index-DFgnft5O.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DfHsJ8vf.css">
+  </head>
+  <body>
+    <div id="boot" role="status" aria-live="polite">
+      <h1 id="boot-title">Калькулятор загружается…</h1>
+      <p id="boot-text">Это обычно занимает пару секунд.</p>
+      <p hidden id="boot-slow">
+        Загрузка идёт дольше обычного.
+        <a id="boot-retry-slow" data-boot-retry href="/">Перезагрузить страницу</a>
+      </p>
+      <p hidden id="boot-fail">
+        Не удалось запустить калькулятор. Проверьте связь и попробуйте ещё раз.
+        <a id="boot-retry" data-boot-retry href="/">Перезагрузить страницу</a>
+      </p>
+      <noscript>
+        <p id="boot-noscript">
+          Для расчёта нужен JavaScript: включите его в настройках браузера и перезагрузите страницу.
+        </p>
+      </noscript>
+    </div>
+    <div id="app"></div>
+    <script>
+      (function () {
+        var boot = document.getElementById('boot');
+        var title = document.getElementById('boot-title');
+        var text = document.getElementById('boot-text');
+        var slow = document.getElementById('boot-slow');
+        var fail = document.getElementById('boot-fail');
+        var links = document.querySelectorAll('[data-boot-retry]');
+        var target = location.pathname + location.search + location.hash;
+        var done = false;
+        var slowTimer = 0;
+        var failTimer = 0;
+        var i;
+
+        // Перезагрузка сохраняет query и hash: параметры расчёта не теряются.
+        for (i = 0; i < links.length; i += 1) {
+          links[i].setAttribute('href', target);
+        }
+
+        function stop() {
+          done = true;
+          clearTimeout(slowTimer);
+          clearTimeout(failTimer);
+        }
+
+        function showFail() {
+          if (done) return;
+
+          stop();
+          if (slow) slow.hidden = true;
+          title.textContent = 'Калькулятор не запустился';
+          text.textContent = 'Похоже, загрузка прервалась.';
+          if (fail) fail.hidden = false;
+        }
+
+        // Классический watchdog: основной модуль мог не загрузиться вовсе.
+        slowTimer = setTimeout(function () {
+          slow.hidden = false;
+        }, 7000);
+        failTimer = setTimeout(showFail, 20000);
+
+        function onError(event) {
+          if (event.target && event.target !== window) {
+            // Ошибка внешнего ресурса важна, только если это основной модуль.
+            if (event.target.tagName === 'SCRIPT') showFail();
+            return;
+          }
+
+          showFail();
+        }
+
+        window.addEventListener('error', onError, true);
+
+        window.__boot = {
+          done: function () {
+            stop();
+            if (boot.parentNode) boot.parentNode.removeChild(boot);
+          },
+          fail: showFail,
+        };
+      })();
+    </script>
+  </body>
+</html>
